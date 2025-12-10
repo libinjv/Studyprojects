@@ -1,0 +1,201 @@
+Step 1: Reading frames from camera by using opencv
+Step 2: detect hand landmarks by using mediapipe
+Step 3: Create a logic for detecting the number of fingers has been raised.
+        (ie: specifying key to control mediaplayer)
+
+
+pyautogui:
+
+    PyAutoGUI is a Python library that provides functions for automating mouse and keyboard actions. 
+    It allows you to control the mouse, send keyboard input, and perform other automation tasks using simple Python code. 
+    (pyAutoGUI is cross-platform, meaning it works on Windows, macOS, and Linux.)
+
+    "GUI" stands for Graphical User Interface. 
+    It refers to the graphical representation of an application's user interface, which allows users
+    to interact with the software through graphical elements such as windows, icons, buttons, and menus. 
+    GUIs provide a more user-friendly and visually intuitive way for individuals to interact with computers 
+    and software applications compared to command-line interfaces.
+
+time :
+    The time module is part of the Python Standard Library and provides various time-related functions, 
+    allowing you to work with time, sleep, and measure time intervals in your Python scripts.
+
+functions in time module:
+
+1. time.time() 
+    returns the current time in seconds since the epoch. 
+    The epoch is a predefined point in time, which is often set to January 1, 1970 (00:00:00 UTC)
+
+2. time.sleep(seconds):
+    Pauses the execution of the script for the specified number of seconds. 
+    It is often used to introduce delays or to control the timing of certain operations
+
+3. time.strftime(format[, t]):
+    Formats the time according to the specified format string.
+    This is useful for creating human-readable representations of dates and times.
+
+
+mp.solutions.hands:
+
+    This module provides functionalities for hand tracking.Also it is designed 
+    to detect and track hands in images or video frames, identifying landmarks on the
+    hand and providing information about hand movements and gestures
+
+    Uses:
+
+    1.Initialization:
+        The module allows you to create an instance of the Hands class, which is responsible for hand tracking.
+        You can initialize this instance with specific parameters, such as the maximum number of hands to track.
+
+    2.Processing Frames:
+        After initializing the Hands class, you can use its process method to process individual frames or images. 
+        The process method takes an RGB image as input and returns the results of hand tracking.
+
+    3.Landmarks and Connections:
+        The results.landmarks attribute provides the 3D coordinates of 21 specific points (landmarks) on each detected hand. 
+        These landmarks can be used to analyze hand gestures and movements.
+        
+        Additionally, the HAND_CONNECTIONS constant in the drawing_utils module (often used with mp.solutions.drawing_utils) 
+        specifies the connections between these landmarks, helping visualize the structure of the hand.
+
+mp.solutions.drawing_utils:
+
+    The drawing_utils module is commonly used to draw landmarks and connections on images or frames, 
+    making it easier to understand and interpret the output of the different Mediapipe solutions.
+
+    Uses:
+
+    1.Drawing Landmarks:
+        The module includes functions to draw landmarks on an image or frame. 
+    2.Drawing Connections:
+        It also supports drawing connections between landmarks.
+    3.Custom Drawing:
+        The module allows for customization,enabling users to draw additional elements
+        or customize the appearance of the drawn landmarks and connections.
+
+
+max_num_hands=1: 
+    This is a parameter passed to the constructor of the Hands class. 
+    It specifies the maximum number of hands to be detected and tracked. 
+    In this case, it's set to 1, indicating that the system should track only one hand.
+    If there are multiple hands in the video feed, it will focus on the most prominent or central hand.
+
+
+cv2.flip() :
+    used to flip images or video frames horizontally, vertically, or both.
+    The second argument 1 indicates the horizontal flip direction; 
+                        0 for vertical flip 
+                        -1 for both horizontal and vertical flip.
+
+process() :
+
+    This method is often used with various modules (e.g., Hands, Face, Pose) to analyze 
+    and extract information from frames or images. The process() method takes an input image 
+    and returns the results of the analysis, which may include detected landmarks, poses, or other relevant information.
+
+hands.HAND_CONNECTIONS
+
+    refers to a predefined set of connections between specific landmarks on the hand. 
+    These connections represent the skeletal structure of the hand, allowing you to 
+    visualize the relationships between different parts of the hand.
+
+    The HAND_CONNECTIONS constant is used in conjunction with the mediapipe.solutions.drawing_utils module
+    to draw these connections on an image, providing a visual representation of the hand's structure.
+
+
+1.Import the necessary libraries and modules:
+
+            import pyautogui
+            import time
+            import cv2
+            import mediapipe as mp
+
+This includes libraries for computer vision (cv2), hand tracking (mediapipe), and automation (pyautogui).
+
+
+2.Define Finger Counting Function:
+    
+    Define a function count_fingers that takes a lst (landmarks) object and counts the fingers 
+    based on the position of specific landmarks. The thresh variable is calculated as the vertical 
+    distance between the top and bottom landmarks, and fingers are counted based on comparing this 
+    distance with specific thresholds.
+
+
+3.Initialize Camera and Hand Tracking:
+    
+    Open a video capture stream from the default camera (cv2.VideoCapture(0)) and set up the mediapipe
+    Hand module (hand_obj) to detect hand landmarks. The drawing module is also imported from mediapipe
+    for visualization purposes.
+
+            cap = cv2.VideoCapture(0)
+            drawing = mp.solutions.drawing_utils
+            hands = mp.solutions.hands
+            hand_obj = hands.Hands(max_num_hands=1)
+
+4.Initialize Variables:
+    
+    Initialize variables like start_init and prev to keep track of the initial state and the previous finger count.
+    Also, initiate a loop that continuously captures frames from the camera.
+
+
+            start_init = False
+            prev = -1
+            while True:
+                end_time = time.time()
+                _, frm = cap.read()
+                frm = cv2.flip(frm, 1)
+
+5.Hand Tracking and Finger Counting:
+
+    Use the mediapipe Hand module to process the frame, extract hand landmarks (hand_keyPoints), 
+    and count fingers using the count_fingers function. If the finger count changes, check the 
+    elapsed time and perform corresponding actions.
+
+
+            res = hand_obj.process(cv2.cvtColor(frm, cv2.COLOR_BGR2RGB))
+
+            if res.multi_hand_landmarks:
+                hand_keyPoints = res.multi_hand_landmarks[0]
+                cnt = count_fingers(hand_keyPoints)
+                if not(prev == cnt):
+                    if not(start_init):
+                        start_time = time.time()
+                        start_init = True
+                    elif (end_time - start_time) > 0.2:
+                        # Perform actions based on finger count
+                        if cnt == 1:
+                            pyautogui.press("right")
+                        elif cnt == 2:
+                            pyautogui.press("left")
+                        elif cnt == 3:
+                            pyautogui.press("up")
+                        elif cnt == 4:
+                            pyautogui.press("down")
+                        elif cnt == 5:
+                            pyautogui.press("space")
+                        prev = cnt
+                        start_init = False
+
+6.Visualization and Display:
+
+    Draw landmarks and connections on the frame using mediapipe drawing utilities and display the frame using cv2.imshow.
+
+
+            drawing.draw_landmarks(frm, hand_keyPoints, hands.HAND_CONNECTIONS)
+            cv2.imshow("window", frm)
+
+7.Exit Condition:
+    
+    Check for the 'q' key press using cv2.waitKey and exit the loop and release resources if the 'q' key is pressed.
+
+
+                    if cv2.waitKey(1) & 0xFF == ord('q'):
+                        cv2.destroyAllWindows()
+                        cap.release()
+                        break
+
+This script combines hand tracking with the Mediapipe library and automation using PyAutoGUI based on the finger count. 
+It uses the 'q' key as an exit condition for the while loop.
+
+
+

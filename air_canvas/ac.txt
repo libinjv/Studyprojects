@@ -1,0 +1,52 @@
+
+collections module in Python:
+   
+    It provides additional data structures beyond the built-in types like lists, tuples, and dictionaries.
+    It includes specialized container datatypes that are more powerful, efficient, or have specific use cases. 
+    Some of the notable data structures provided by the collections module include namedtuple,
+    deque, Counter, OrderedDict, and defaultdict.
+
+Deque:
+
+    A deque (pronounced "deck") is a double-ended queue, which is a data structure that 
+    allows elements to be added or removed from both ends with constant O(1) time complexity. 
+    The deque class is part of the collections module in Python
+
+maxlen:
+
+    The maxlen parameter in a deque (double-ended queue) is used to set an upper limit 
+    on the number of elements that the deque can hold. When the deque reaches this maximum length, 
+    adding new elements to it will cause the oldest elements to be automatically removed from the opposite end.
+
+kernel:
+
+    In image processing, a "kernel" refers to a small matrix used for various operations like convolution.
+    Convolution is a mathematical operation that combines two sets of information to produce a third set.
+    Kernels are particularly common in tasks such as image filtering, blurring, sharpening, edge detection, and more.
+
+uint8:
+    
+    unsigned integer 8-bit.
+    It is a specific data type in NumPy that represents whole numbers (integers) without a sign (non-negative)
+    and uses 8 bits to store each value. 
+    Since it's unsigned, it doesn't include negative values, allowing the range to be from 0 to 255 (2^8 - 1).
+
+    Properties of np.uint8:
+
+        Range: 0 to 255
+        Size: 8 bits (1 byte)
+        Represents: Non-negative integers only
+
+    Common Use Cases:
+        
+        commonly used to represent pixel values in images. 
+        In grayscale images, each pixel is represented by an 8-bit value ranging from 0 (black) to 255 (white). 
+        In color images, each color channel (red, green, blue) may be represented using np.uint8 as well.
+
+
+Code Explaination:
+
+In the provided code, four deques (bpoints, gpoints, rpoints, and ypoints) are initialized,
+each with a maximum length (maxlen) set to 1024. 
+These deques are used to store the drawing points corresponding to different colors (blue, green, red, yellow).
+
